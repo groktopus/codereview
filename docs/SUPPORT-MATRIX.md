@@ -54,12 +54,16 @@ documented combination fails the workflow.
 
 ## Installing the package
 
+From the repository root, build the wheel with
+`python -m build --wheel --no-isolation` in the locked development environment
+or place the verified wheel in `dist/`. Use a new environment for this smoke test.
+
 Runtime install (no dependencies are pulled):
 
 ```sh
-python3 -m venv /tmp/pr-review
-/tmp/pr-review/bin/python -m pip install dist/pr_review_harness-0.1.1-py3-none-any.whl
-/tmp/pr-review/bin/pr-review --help
+python3 -m venv dist/runtime
+dist/runtime/bin/python -m pip install dist/pr_review_harness-0.1.2-py3-none-any.whl
+dist/runtime/bin/pr-review --help
 ```
 
 Optional extras:
@@ -115,6 +119,53 @@ The checker prefers the pinned `uv` installed in the current interpreter
 (`python -m uv`); when it is invoked outside the locked environment, pass
 `--uv /path/to/uv` (the file must report `0.13.6`) or install `requirements-dev.lock` first. A mismatched
 `uv` fails with that instruction instead of rewriting the lock.
+
+### Offline installation and lock maintenance
+
+Use a trusted, connected preparation host matching the runner's Python
+version, platform and architecture. Store artifacts outside the checkout.
+To prepare installation inputs, use an empty wheel directory.
+
+```sh
+python -m pip download --only-binary=:all: --require-hashes --no-deps -r requirements-dev.lock -d "$WHEELHOUSE"
+```
+
+Mount the wheelhouse read-only in the isolated runner. Set
+`PIP_NO_INDEX=1`, `PIP_FIND_LINKS` to that directory and `UV_OFFLINE=1`,
+then run the normal hash-locked installation and verification commands.
+A wheelhouse supports installation but can lack registry metadata needed
+for a universal lock change.
+
+For dependency maintenance, first warm a dedicated `UV_CACHE_DIR` with the
+pinned uv on the connected host. For a constraint-only change retaining
+all versions, run the following from the root with the locked environment
+active and `UV_CACHE_DIR` set to a new absolute path outside the checkout.
+This resolves the public pins for every platform, including packages
+omitted from the installation wheelhouse.
+
+```sh
+python - <<'PY'
+import json, os, subprocess, tempfile, tomllib
+from pathlib import Path
+
+lock = tomllib.loads(Path("uv.lock").read_text())
+pins = [p["name"] + "==" + p["version"] for p in lock["package"] if "registry" in p["source"]]
+cache = Path(os.environ["UV_CACHE_DIR"])
+cache.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=cache.parent) as directory:
+    manifest = '[project]\nname="cache-seed"\nversion="1"\nrequires-python=">=3.11"\n'
+    Path(directory, "pyproject.toml").write_text(manifest + "dependencies=" + json.dumps(pins))
+    subprocess.run(["uv", "lock", "--no-build"], cwd=directory, check=True)
+PY
+```
+
+Transfer a private copy of this cache to the offline runner at
+`UV_CACHE_DIR`. A version upgrade needs a new preparation pass for the
+reviewed target versions and hashes. Test the actual proposed change
+with the regeneration commands above in a clean copy. Compare both locks,
+then reinstall from the approved wheels and run consumer tests.
+If metadata or wheels are missing, stop and refresh the preparation inputs.
+Never edit cache records, synthesize hashes or silently enable network access.
 
 ## Dependency policy
 

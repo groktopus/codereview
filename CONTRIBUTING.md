@@ -2,6 +2,42 @@
 
 ## Development checks
 
+Use a full, all-branch clone for final verification. From a clean checkout
+on Linux with Python 3.13, start with the following commands. The first
+check runs without installed dependencies.
+
+```sh
+python3.13 -I -B scripts/check_contributor_git.py
+python3.13 -m venv .venv
+. .venv/bin/activate
+```
+
+Stop on a nonzero exit. The Git check is read-only and offline. It checks
+`--no-lazy-fetch`, the status observation commit and local commit references
+in the documentation manifest. It does not certify evidence freshness or
+replace the suite. Git 2.47.3 passed this probe on Linux. Git 2.39.5 lacked
+the option. Upgrade Git if the flag is rejected.
+
+A single-branch clone can lack evidence even with every ancestor of main.
+On a trusted connected host, confirm `origin` is the canonical upstream
+before fetching. Substitute your verified upstream remote when using a fork.
+For a shallow checkout include `--unshallow` in the fetch.
+
+```sh
+git fetch --no-tags origin 'refs/heads/*:refs/remotes/origin/*'
+python3.13 -I -B scripts/check_contributor_git.py
+```
+
+For an offline runner, provision the verified history before isolation.
+A bundle of main alone omits commits retained only on other branches.
+Use a fresh bare clone of the trusted upstream and run
+`git bundle create /path/to/source.bundle --branches` there. Treat this
+bundle as private repository history. In the isolated runner, use
+`git clone -b main /path/to/source.bundle project` and run the diagnostic
+from `project`. If a
+commit still cannot be resolved, record the missing ID and stop the
+affected verification. Do not rewrite pins or reclassify historical evidence.
+
 The development/test environment is hash-locked in `requirements-dev.lock`
 (generated from `pyproject.toml` with the pinned `uv`; see the
 [support matrix](docs/SUPPORT-MATRIX.md)). Install it, then the editable project
@@ -11,6 +47,19 @@ without resolving new dependencies:
 python -m pip install --require-hashes --no-deps -r requirements-dev.lock
 python -m pip install --no-deps --no-build-isolation -e .
 python scripts/check_dev_lock.py   # uv lock --check + byte-identical export diff
+```
+
+Before handing off a change, including a test-only edit, run the relevant
+focused tests and these non-fixing checks. Keep the exact base and candidate
+IDs, reproduction, attempted commands, failures, skips, remaining checks and
+rollback instructions with the diff. After interruption, verify the base
+and diff before resuming. A partial run cannot establish a passing result.
+
+```sh
+git diff --check
+python scripts/check_declaration_annotations.py --json
+ruff check .
+ruff format --check .
 ```
 
 Run `python -m pytest -q` for the full suite before submitting a change. Keep
@@ -39,10 +88,14 @@ and `tests/fixtures/*-base.py`. Those files are immutable evidence (VD-3);
 reformatting them would break their pins. Everything else, including `src/`,
 `scripts/`, `experiments/`, and `tests/`, is formatted.
 
-Install the [pre-commit](https://pre-commit.com/) hooks to run the same gates on
-every commit:
+The optional [pre-commit](https://pre-commit.com/) runner is separate from
+the locked environment. On a connected host with pipx and Python 3.13,
+install it in its own environment. The first hook run downloads tools
+and may edit files. For offline or read-only work use the direct checks
+above and the typing, complexity and expanded lint commands below.
 
 ```sh
+pipx install --python python3.13 pre-commit
 pre-commit install
 pre-commit run --all-files
 ```

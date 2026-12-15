@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/check_typing.py --json | tee implementation-typing-report.json
-      - name: Check non-core declaration annotations against historical debt
+      - name: Check source stubs and non-core declaration annotations
         run: python scripts/check_declaration_annotations.py --json
       - name: Prove untyped and wrong-shape implementations fail
         run: python -m pytest -q tests/test_typing_guard.py
@@ -311,6 +311,8 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check --require-hashes --no-deps -r requirements-dev.lock
           python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
+      - name: Check contributor Git capabilities and local evidence commits
+        run: python -I -B scripts/check_contributor_git.py
       - name: Check relative links across README and all docs, including issues
         run: python scripts/check_relative_links.py
       - name: Preserve DT-2 docs index coverage

@@ -71,6 +71,17 @@ def test_runtime_dependency_set_is_empty_in_project_metadata():
     assert set(extras) == {"dev", "github-app"}, "only explicit optional extras may declare dependencies"
 
 
+def test_support_matrix_runtime_install_uses_current_wheel() -> None:
+    docs = (ROOT / "docs" / "SUPPORT-MATRIX.md").read_text(encoding="utf-8")
+    runtime = re.search(r"^Runtime install[^\n]*\n\s*```sh\n(.*?)^```", docs, re.MULTILINE | re.DOTALL)
+    assert runtime, "Missing runtime install shell example in SUPPORT-MATRIX.md"
+    installs = re.findall(r"^\S+ -m pip install (.+)$", runtime.group(1), re.MULTILINE)
+
+    project = _project()
+    distribution = check_dev_lock.normalise_name(str(project["name"])).replace("-", "_")
+    assert installs == [f"dist/{distribution}-{project['version']}-py3-none-any.whl"]
+
+
 def test_locked_dev_set_is_exactly_pinned_and_hash_verified():
     requirements = check_dev_lock.parse_requirements(REQUIREMENTS)
     assert len(requirements) == len({check_dev_lock.normalise_name(item.name) for item in requirements})
