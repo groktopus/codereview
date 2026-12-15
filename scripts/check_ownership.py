@@ -398,14 +398,48 @@ def check(root: Path) -> dict[str, object]:
     }
 
 
+def compare_open(root: Path, payload: str) -> list[str]:
+    """Compare an operator-supplied gh issue list export without network access."""
+    errors: list[str] = []
+    expected = {int(row["number"]): row for row in parse_backlog(root / "docs" / "BACKLOG.md", errors)}
+    seen: set[int] = set()
+    try:
+        issues = json.loads(payload)
+        if not isinstance(issues, list) or not issues:
+            raise ValueError
+        for issue in issues:
+            number = issue["number"]
+            if type(number) is not int or number in seen:
+                raise ValueError
+            seen.add(number)
+            if number not in expected:
+                errors.append(f"#{number} missing from triage table")
+                continue
+            row = expected[number]
+            if ["@" + user["login"] for user in issue["assignees"]] != [row["owner"]]:
+                errors.append(f"#{number} owner differs")
+            names = [label["name"] for label in issue["labels"]]
+            for family in ("state", "priority", "kind"):
+                recorded = re.findall(rf"`({family}:[^`]+)`", row["labels"])
+                if len(recorded) != 1 or [name for name in names if name.startswith(family + ":")] != recorded:
+                    errors.append(f"#{number} {family} differs or is missing")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return ["invalid or empty GitHub export, freshness unknown"]
+    errors.extend(f"#{number} missing from export" for number in sorted(expected.keys() - seen))
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--compare-open", action="store_true", help="Compare open issue JSON from stdin with the table")
     args = parser.parse_args(argv)
 
     result = check(args.root.resolve())
+    if args.compare_open:
+        result["errors"] += compare_open(args.root.resolve(), sys.stdin.read())
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     elif not args.quiet:

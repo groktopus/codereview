@@ -39,3 +39,41 @@ Issues filed in GitHub from this backlog. Source: [README](README.md).
 | GA-3 | [[GA-3] Address ownership, bus factor, and backlog hygiene](https://github.com/groktopus/codereview/issues/271) | P1 | Governance and accountability |
 
 Total filed: 33; already present: 0.
+
+## December engineering roadmap
+
+The original assessment above retains filing priorities. The current priorities are in [the triage table](../BACKLOG.md). RD numbers identify later GitHub issues.
+
+| ID | Title | Priority | Milestone |
+|---|---|---|---|
+| RD-398 | [Diagnose SlopSearX analysis startup failures and verify recovery](https://github.com/groktopus/codereview/issues/398) | P0 | 1 |
+| RD-399 | [Detect missing reviews independently of the analysis workflow](https://github.com/groktopus/codereview/issues/399) | P0 | 1 |
+| RD-400 | [Rehearse review outage detection and fallback](https://github.com/groktopus/codereview/issues/400) | P1 | 1 |
+| RD-401 | [Freeze reviewer acceptance metrics before comparing candidates](https://github.com/groktopus/codereview/issues/401) | P0 | 2 |
+| RD-402 | [Build a blinded benchmark from escaped defects and clean controls](https://github.com/groktopus/codereview/issues/402) | P0 | 2 |
+| RD-403 | [Evaluate fresh candidate outputs separately from scorecard replay](https://github.com/groktopus/codereview/issues/403) | P0 | 2 |
+| RD-404 | [Measure which review stages catch or lose material defects](https://github.com/groktopus/codereview/issues/404) | P1 | 3 |
+| RD-405 | [Track findings across successive PR heads](https://github.com/groktopus/codereview/issues/405) | P1 | 4 |
+| RD-406 | [Capture developer feedback and review effort](https://github.com/groktopus/codereview/issues/406) | P1 | 4 |
+| RD-407 | [Assess sustained usefulness and replacement readiness](https://github.com/groktopus/codereview/issues/407) | P1 | 4 |
+| RD-408 | [[Tracker] Restore review service](https://github.com/groktopus/codereview/issues/408) | P0 | 1 |
+| RD-409 | [[Tracker] Measure reviewer effectiveness](https://github.com/groktopus/codereview/issues/409) | P0 | 2 |
+| RD-410 | [[Tracker] Improve defect detection](https://github.com/groktopus/codereview/issues/410) | P1 | 3 |
+| RD-411 | [[Tracker] Earn developer trust](https://github.com/groktopus/codereview/issues/411) | P1 | 4 |
+| RD-412 | [[Tracker] Verification and compatibility](https://github.com/groktopus/codereview/issues/412) | P1 | 5 |
+| RD-413 | [Define eligible review episodes and observer failure semantics](https://github.com/groktopus/codereview/issues/413) | P0 | 1 |
+| RD-414 | [Prepare the incident remedy and verify restored review delivery](https://github.com/groktopus/codereview/issues/414) | P0 | 1 |
+| RD-415 | [Verify observer operation outside the monitored workflow](https://github.com/groktopus/codereview/issues/415) | P1 | 1 |
+| RD-416 | [Decide whether exact-head incumbent evidence can be obtained](https://github.com/groktopus/codereview/issues/416) | P0 | 2 |
+| RD-417 | [Run the blinded defect benchmark and report exclusions](https://github.com/groktopus/codereview/issues/417) | P0 | 2 |
+| RD-418 | [Qualify reciprocal adversarial outcomes on authorized inputs](https://github.com/groktopus/codereview/issues/418) | P1 | 3 |
+| RD-419 | [Specify finding occurrence, lineage and consent contracts](https://github.com/groktopus/codereview/issues/419) | P1 | 4 |
+| RD-420 | [Measure usefulness over the agreed observation period](https://github.com/groktopus/codereview/issues/420) | P1 | 4 |
+| RD-421 | [[RC-2 A] Map retrieval conformance and freeze canonical vectors](https://github.com/groktopus/codereview/issues/421) | P0 | 3 |
+| RD-422 | [[RC-2 B] Derive immutable evidence rows from validated parents](https://github.com/groktopus/codereview/issues/422) | P0 | 3 |
+| RD-423 | [[RC-2 C1] Resolve lexical fact ownership and phase failures](https://github.com/groktopus/codereview/issues/423) | P0 | 3 |
+| RD-424 | [[RC-2 C2] Select bounded source relationships and anchored windows](https://github.com/groktopus/codereview/issues/424) | P0 | 3 |
+| RD-425 | [[RC-2 D] Bind admission and coverage to required fragments](https://github.com/groktopus/codereview/issues/425) | P0 | 3 |
+| RD-426 | [[RC-2 E] Bind serialized requests to selected bytes and budgets](https://github.com/groktopus/codereview/issues/426) | P0 | 3 |
+| RD-427 | [[RC-2 F] Authenticate retrieved evidence on resume and follow-up](https://github.com/groktopus/codereview/issues/427) | P0 | 3 |
+| RD-428 | [[RC-2 G] Qualify retrieval completion across the frozen corpus](https://github.com/groktopus/codereview/issues/428) | P0 | 3 |

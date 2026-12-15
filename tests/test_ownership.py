@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -78,7 +81,7 @@ def test_repository_ownership_record_passes() -> None:
     assert result["errors"] == []
     assert result["production_modules"] == 43
     assert result["modules_mapped"] == 43
-    assert result["open_issues"] == 6
+    assert result["open_issues"] == 37
 
 
 def test_production_module_covered_only_by_default_fails(tmp_path: Path) -> None:
@@ -153,3 +156,24 @@ def test_backlog_row_with_two_state_labels_fails(tmp_path: Path) -> None:
     text = backlog.read_text().replace("`state:ready`", "`state:ready` `state:blocked`", 1)
     backlog.write_text(text)
     assert any("exactly one state label" in error for error in ownership.check(root)["errors"])
+
+
+def test_compare_open_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    make_repo(tmp_path)
+    table = BACKLOG.replace("| `state:ready` |", "| `state:ready` `priority:P0` `kind:design` |")
+    write(tmp_path / "docs" / "BACKLOG.md", table)
+    issue = {
+        "number": 239,
+        "assignees": [{"login": "magnus919"}],
+        "labels": [{"name": name} for name in ("kind:design", "state:ready", "priority:P0", "help wanted")],
+    }
+    export = json.dumps([issue])
+    args = ["--root", str(tmp_path), "--compare-open", "--quiet"]
+    monkeypatch.setattr(sys, "stdin", io.StringIO(export))
+    assert ownership.main(args) == 0
+    for invalid in ("", "[]", "{}", "[null]", json.dumps([issue, issue])):
+        monkeypatch.setattr(sys, "stdin", io.StringIO(invalid))
+        assert ownership.main(args) == 1
+    for token in ("239", "magnus919", "ready", "P0", "design"):
+        monkeypatch.setattr(sys, "stdin", io.StringIO(export.replace(token, "240")))
+        assert ownership.main(args) == 1
