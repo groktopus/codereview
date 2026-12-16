@@ -32,6 +32,7 @@ Use this file for project-specific constraints when working in this repository. 
 - Add or update tests at the real entry point, including relevant boundary and failure cases. Do not weaken tests or baselines to accommodate a failure.
 - Use the commands and environment specified in [CONTRIBUTING.md](CONTRIBUTING.md). At minimum, run the relevant focused tests and checks; run the full suite and required repository gates before proposing a complete change. Report any check not run and why.
 - If work is delegated, keep file ownership disjoint, agree on interfaces before changing consumers, and integrate and verify the combined result. Do not have workers commit or push.
+- Follow the Git preflight and handoff checks in [CONTRIBUTING.md](CONTRIBUTING.md#development-checks). Run the declaration guard even for new test functions. Preserve failing attempts and skipped checks when handing off incomplete work.
 - Before handoff, inspect the diff for scope, secrets, generated noise, and unrelated edits. State the files changed, verification performed with observed results, and unresolved risks or limits.
 
 ## When to consult project guidance
