@@ -1,5 +1,12 @@
 # Security policy
 
+> [!IMPORTANT]
+> **<ins>NO BUG BOUNTY. NO MONETARY REWARDS.</ins>**
+>
+> This project does not pay bounties, rewards, tips, gratuities, or other
+> compensation for security disclosures. We appreciate responsible disclosures
+> and can offer public recognition, if desired.
+
 ## Supported versions
 
 The `0.1.x` line is the current supported line. Older snapshots and historical
